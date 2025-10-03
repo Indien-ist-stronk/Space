@@ -1,0 +1,30 @@
+import requests
+import pandas as pd
+
+# NASA CAD API for Apophis close approaches
+url = "https://ssd-api.jpl.nasa.gov/cad.api"
+params = {
+    "des": "99942",       # Apophis
+    "body": "Earth",      # Approaches to Earth
+    "dist-max": "0.1",    # 0.1 AU (~15 million km)
+    "date-min": "1900-01-01",
+    "date-max": "2100-01-01",
+    "fullname": "true"
+}
+
+# Fetch JSON
+response = requests.get(url, params=params)
+data = response.json()
+
+# Extract table
+cols = data["fields"]
+rows = data["data"]
+
+# Convert to DataFrame
+df = pd.DataFrame(rows, columns=cols)
+
+# Save as CSV
+df.to_csv("apophis_close_approaches.csv", index=False)
+
+print("✅ Saved Apophis close approaches to apophis_close_approaches.csv")
+print(df.head())
